@@ -1,0 +1,47 @@
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.1.1 255.255.255.0
+ ip helper-address 192.168.5.2
+exit
+!
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.2.1 255.255.255.0
+ ip helper-address 192.168.5.2
+exit
+!
+interface GigabitEthernet0/0.30
+ encapsulation dot1Q 30
+ ip address 192.168.3.1 255.255.255.0
+ ip helper-address 192.168.5.2
+exit
+!
+
+
+
+router ospf 1
+network 192.168.5.0 0.0.0.255 area 0
+network 192.168.10.0 0.0.0.255 area 0
+
+
+ip access-list extended DENY-6-TO-123
+deny ip 192.168.6.0 0.0.0.255 192.168.1.0 0.0.0.255
+deny ip 192.168.6.0 0.0.0.255 192.168.2.0 0.0.0.255
+deny ip 192.168.6.0 0.0.0.255 192.168.3.0 0.0.0.255
+permit ip any any
+exit
+
+interface gigabitethernet 0/2
+ip access-group DENY-6-TO-123 in
+end
+
+ip access-list extended DENY-4-TO-123
+deny ip 192.168.4.0 0.0.0.255 192.168.1.0 0.0.0.255
+deny ip 192.168.4.0 0.0.0.255 192.168.2.0 0.0.0.255
+deny ip 192.168.4.0 0.0.0.255 192.168.3.0 0.0.0.255
+permit ip any any
+exit
+
+interface gigabitethernet 0/1
+ip access-group DENY-4-TO-123 in
+end
